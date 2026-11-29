@@ -15,11 +15,9 @@ class GlobalMap:
         self.world_height = world_height
         self.resolution = resolution
 
-        # numero di celle per lato 
         self.n_rows = int(world_height / resolution)
         self.n_cols = int(world_width / resolution)
 
-        # griglia globale inizialmente tutta sconosciuta
         self.grid = np.full((self.n_rows, self.n_cols), UNKNOWN, dtype=int)
 
     def world_to_cell(self, wx, wy):
@@ -34,7 +32,7 @@ class GlobalMap:
     def update(self, local_grid, robot_state, window_size=4.0):
 
         robot_x, robot_y, _ = robot_state
-        n_local = local_grid.shape[0]   # celle per lato della griglia locale
+        n_local = local_grid.shape[0]  
 
         robot_cell = self.world_to_cell(robot_x, robot_y)
         if robot_cell is None:
@@ -43,12 +41,10 @@ class GlobalMap:
         robot_row, robot_col = robot_cell
         half_cells = n_local // 2  
 
-        # scorro tutte le celle della griglia locale
         for local_row in range(n_local):
             for local_col in range(n_local):
                 state = local_grid[local_row][local_col]
 
-                # se la cella locale è sconosciuta non porta informazione
                 if state == UNKNOWN:
                     continue
 
@@ -68,7 +64,6 @@ class GlobalMap:
     def plot(self, ax):
         from matplotlib.colors import ListedColormap
 
-        # l'ordine dei colori corrisponde ai valori 0,1,2,3
         colormap = ListedColormap(['gray', 'white', 'black', 'red'])
         ax.imshow(self.grid, cmap=colormap, origin='lower',
                   vmin=0, vmax=3,
@@ -77,24 +72,19 @@ class GlobalMap:
     
     def inflate_obstacles(self, inflation_radius=0.2, robot_cell=None):
 
-        # raggio di inflation espresso in numero di celle
         radius_cells = int(inflation_radius / self.resolution)
 
-        # trovo le coordinate (riga, colonna) di tutte le celle occupate
         occupied_cells = np.argwhere(self.grid == OCCUPIED)
 
         for (row, col) in occupied_cells:
-            # scorro il quadrato di celle attorno a quella occupata
             for dr in range(-radius_cells, radius_cells + 1):
                 for dc in range(-radius_cells, radius_cells + 1):
                     r = row + dr
                     c = col + dc
 
-                    # salto se fuori dai confini della griglia
                     if r < 0 or r >= self.n_rows or c < 0 or c >= self.n_cols:
                         continue
 
-                    # controllo che la cella sia davvero entro il raggio 
                     if dr * dr + dc * dc > radius_cells * radius_cells:
                         continue
 
@@ -108,10 +98,8 @@ class GlobalMap:
        
         frontiers = []
 
-        # le 4 direzioni per guardare i vicini
         directions = [(-1, 0), (1, 0), (0, -1), (0, 1)]
 
-        # scorro tutte le celle della griglia
         for row in range(self.n_rows):
             for col in range(self.n_cols):
 
@@ -122,7 +110,6 @@ class GlobalMap:
                     r = row + dr
                     c = col + dc
 
-                    # salto i vicini fuori dai confini
                     if r < 0 or r >= self.n_rows or c < 0 or c >= self.n_cols:
                         continue
 

@@ -8,7 +8,7 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator
 
-DATASET = "frontier_weighted_complete"   # "center" | "corner" | "frontier_weighted" | "frontier_weighted_complete"
+DATASET = "frontier_weighted_complete"   
 
 FRONTIER_SOURCES = {"frontier": "final_50seeds", "frontier_weighted": "benchmark_frontier_weighted_w2_50seeds"}
 DATASETS = {
@@ -20,12 +20,9 @@ DATASETS = {
 }
 COMPLETE_ONLY = DATASET == "frontier_weighted_complete"
 SOURCES, OUTPUT_SUFFIX = DATASETS[DATASET]
-SINGLE_SOURCE = len(set(SOURCES.values())) == 1
 
 RESULTS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results")
-RUNS_PATH = os.path.join(RESULTS_DIR, f"{next(iter(SOURCES.values()))}.csv")
 OUTPUT_BASE = os.path.join(RESULTS_DIR, f"coverage_vs_distance{OUTPUT_SUFFIX}")
-FINAL_OUTPUT_BASE = os.path.join(RESULTS_DIR, f"final_coverage_per_run{OUTPUT_SUFFIX}")
 
 BLOCKED_THRESHOLD = 90.0
 
@@ -158,53 +155,6 @@ def main():
             idx = np.argmax(means[name] >= target) if means[name].max() >= target else None
             reached.append(f"{name} " + (f"{idx * RESOLUTION:5.1f} m" if idx is not None else "  mai"))
         print(f"  {target}% | " + " | ".join(reached))
-
-    if SINGLE_SOURCE:
-        plot_final_coverage()
-
-
-def plot_final_coverage():
-    with open(RUNS_PATH, newline="") as f:
-        rows = list(csv.DictReader(f))
-
-    names = list(SERIES)[::-1]   
-    fig, ax = plt.subplots(figsize=(7.5, 3.4))
-    rng = np.random.default_rng(0)   
-
-    print("\nRun bloccati (copertura finale sotto il 90%):")
-    for y, name in enumerate(names):
-        runs = [r for r in rows if r["strategy"] == name]
-        coverage = np.array([float(r["coverage_pct"]) for r in runs])
-        jitter = rng.uniform(-0.18, 0.18, len(runs))
-        ax.scatter(coverage, y + jitter, s=34, color=SERIES[name]["color"],
-                   edgecolors="white", linewidths=0.8, zorder=3)
-
-        blocked = [r for r in runs if float(r["coverage_pct"]) < BLOCKED_THRESHOLD]
-        if not blocked:
-            count_text = f"nessun blocco su {len(runs)}"
-        else:
-            count_text = f"{len(blocked)} {'bloccato' if len(blocked) == 1 else 'bloccati'} su {len(runs)}"
-        ax.text(101.5, y, count_text, va="center", fontsize=9, color=INK_PRIMARY, clip_on=False)
-        print(f"  {name:10s} {len(blocked):2d} | " +
-              ", ".join(f"seed {r['seed']} ({float(r['coverage_pct']):.1f}%)" for r in blocked))
-
-    ax.axvline(BLOCKED_THRESHOLD, color=AXIS, linewidth=1, zorder=1)
-    ax.text(BLOCKED_THRESHOLD, len(names) - 0.45, "90%", ha="center", va="bottom",
-            fontsize=8, color=INK_SECONDARY)
-
-    ax.set_xlim(0, 100)
-    ax.set_ylim(-0.6, len(names) - 0.4)
-    ax.set_yticks(range(len(names)))
-    ax.set_yticklabels([SERIES[n]["label"] for n in names], color=INK_PRIMARY)
-    ax.set_xlabel("Copertura finale del run (%)", color=INK_PRIMARY)
-    style_axes(ax, "x")
-    ax.tick_params(axis="y", labelcolor=INK_PRIMARY, labelsize=10)
-
-    fig.tight_layout()
-    fig.savefig(f"{FINAL_OUTPUT_BASE}.pdf")
-    fig.savefig(f"{FINAL_OUTPUT_BASE}.png", dpi=200)
-    plt.close(fig)
-    print(f"Grafico salvato in {FINAL_OUTPUT_BASE}.pdf e .png")
 
 
 if __name__ == "__main__":

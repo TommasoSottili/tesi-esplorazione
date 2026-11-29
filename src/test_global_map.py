@@ -24,7 +24,6 @@ for robot_state in positions:
 
 global_map.inflate_obstacles(inflation_radius=0.2)
 
-# debug: conteggio dei quattro stati
 print("Celle UNKNOWN: ", np.sum(global_map.grid == UNKNOWN))
 print("Celle FREE:    ", np.sum(global_map.grid == FREE))
 print("Celle OCCUPIED:", np.sum(global_map.grid == OCCUPIED))

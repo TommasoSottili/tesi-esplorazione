@@ -12,7 +12,7 @@ from exploration import run_exploration
 from strategies import random_strategy, frontier_strategy, serpentine_strategy, frontier_weighted_strategy
 
 SEEDS = list(range(1, 51))
-N_WORKERS = 6   # run eseguiti in parallelo (1 = in sequenza)
+N_WORKERS = 6   
 
 STRATEGIES = {
     "random": random_strategy,
@@ -20,17 +20,17 @@ STRATEGIES = {
     "serpentine": serpentine_strategy,
     "frontier_weighted": frontier_weighted_strategy,
 }
-BASE_STRATEGIES = ["random", "frontier", "serpentine"]   # le tre strategie del confronto principale
+BASE_STRATEGIES = ["random", "frontier", "serpentine"]  
 
-STRATEGIES_TO_RUN = ["frontier_weighted"]   # sottoinsieme di STRATEGIES da eseguire
-MACRO_CELL_SIZE = 4.0                # lato delle macro-celle della serpentina (m)
-CLUTTER_WEIGHT = 2.0                 # peso delle celle bloccate nel frontier pesato (tarato sui seed 51-90)
+STRATEGIES_TO_RUN = ["frontier_weighted"] 
+MACRO_CELL_SIZE = 4.0              
+CLUTTER_WEIGHT = 2.0                 
 
 START_POSITIONS = {
     "center": (10.0, 10.0, 0.0),
-    "corner": (0.1, 0.1, 0.0),   # centro della cella nell'angolo in basso a sinistra
+    "corner": (0.1, 0.1, 0.0),   
 }
-START = "center"                     # "center" | "corner"
+START = "center"                  
 START_POSITION = START_POSITIONS[START]
 
 WORLD_WIDTH = 20.0

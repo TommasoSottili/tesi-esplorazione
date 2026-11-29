@@ -7,18 +7,18 @@ class Environment:
 
   def __init__(self, xmin, ymin, xmax, ymax):
 
-    self.obstacles = [] # lista degli ostacoi del bosco
-    self.bounds = box(xmin, ymin, xmax, ymax) # confini rettangolari dell'area 
+    self.obstacles = [] 
+    self.bounds = box(xmin, ymin, xmax, ymax) 
     self._union_cache = None
     self._union_dirty = True
 
-  def add_circle(self, cx, cy, radius): # aggiunge un albero alla lista degli ostacoli
+  def add_circle(self, cx, cy, radius): 
 
     albero = Point(cx, cy).buffer(radius)
     self.obstacles.append(albero)
     self._union_dirty = True
 
-  def add_polygon(self, vertices): # aggiunge una roccia alla lista degli ostacoli
+  def add_polygon(self, vertices): 
 
     roccia = Polygon(vertices)
     self.obstacles.append(roccia)
@@ -47,13 +47,13 @@ class Environment:
 
   def plot(self, ax):
     
-    x_bordi, y_bordi = self.bounds.exterior.xy # Disegno il rettangolo dei confini
+    x_bordi, y_bordi = self.bounds.exterior.xy 
     ax.plot(x_bordi, y_bordi, color='black', linewidth=1.5)
 
-    for ostacolo in self.obstacles: # Disegno ogni ostacolo come una sagoma piena
+    for ostacolo in self.obstacles: 
         x_ost, y_ost = ostacolo.exterior.xy
         ax.fill(x_ost, y_ost, facecolor='forestgreen', edgecolor='darkgreen')
 
-    ax.set_aspect('equal') # Impongo che gli assi abbiano la stessa scala
+    ax.set_aspect('equal') 
 
   

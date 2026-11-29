@@ -35,15 +35,12 @@ def build_local_grid(robot_state, scan_points, window_size=4.0, resolution=0.2, 
     if corona_margin is None:
         corona_margin = resolution
 
-    # Creo la griglia, inizialmente tutta sconosciuta
     n_cells = int(window_size / resolution)
     grid = np.full((n_cells, n_cells), UNKNOWN, dtype=int)
 
-    # Per ogni punto della scansione
     for point in scan_points:
         px, py = point[0], point[1]
 
-        # distanza del punto dal robot (distanza euclidea)
         distance = np.hypot(px - robot_x, py - robot_y)
         if distance < 1e-9:
             continue

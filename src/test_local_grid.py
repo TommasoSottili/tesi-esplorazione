@@ -6,13 +6,11 @@ from forest_generator import generate_forest
 from lidar import Lidar
 from local_grid import build_local_grid, UNKNOWN, FREE, OCCUPIED
 
-# Bosco, robot, scansione (come nel test del lidar)
 forest = generate_forest(20, 20, n_trees=15, n_rocks=3, seed=42)
 robot_state = (10.0, 10, 0.0)
 sensor = Lidar(n_rays=360, r_max=4.0)
 points = np.array(sensor.scan(robot_state, forest))
 
-# Costruisco la griglia locale dalla scansione
 grid = build_local_grid(robot_state, points, window_size=8.0, resolution=0.2, r_max=4.0)
 # informazioni della griglia
 print("Forma della griglia:", grid.shape)
